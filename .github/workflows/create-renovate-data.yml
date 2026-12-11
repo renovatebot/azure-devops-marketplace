@@ -2,14 +2,27 @@ name: Create Renovate Data
 
 on:
   workflow_dispatch:
+    inputs:
+      full_rebuild:
+        description: Rebuild all marketplace summaries from raw cache and reconcile
+        type: boolean
+        default: false
+      verbose:
+        description: Log per-version processing details
+        type: boolean
+        default: false
   schedule:
-    - cron: "5 4 * * *"
+    - cron: "5 4 * * 1-6"
+    - cron: "5 4 * * 0"
 
 permissions:
   contents: read
 
+concurrency:
+  group: create-renovate-data
+  cancel-in-progress: false
+
 jobs:
-   
   update:
     permissions:
       contents: write
@@ -17,33 +30,125 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] the scripts push the generated data
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] this workflow pushes generated data
         with:
+          ref: main
+          path: src
           fetch-depth: 1
 
-      - name: Use node 
+      - name: Test cache generation
+        working-directory: src
+        shell: pwsh
+        run: |
+          .\tests\cache-path.Tests.ps1
+          .\tests\marketplace-summaries.Tests.ps1
+
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] this workflow pushes cache updates
+        with:
+          ref: cache
+          path: .cache
+          fetch-depth: 1
+
+      - name: Initialize cache layout
+        run: .\Initialize-MarketplaceCache.ps1 -CachePath ../.cache
+        working-directory: src
+        shell: pwsh
+
+      - name: Use node
         uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: package-lock.json
-          
+          cache-dependency-path: src/package-lock.json
+
       - name: Download recent extensions
         run: |
-          .\01-update-extension-cache.ps1
+          .\01-update-extension-cache.ps1 -CachePath ../.cache -Verbose:($env:VERBOSE_LOGGING -eq "true")
+        working-directory: src
         env:
           AZURE_DEVOPS_PAT: ${{ secrets.AZURE_DEVOPS_PAT }}
-        shell: pwsh 
-        
+          SKIP_COMMIT: "true"
+          VERBOSE_LOGGING: ${{ inputs.verbose }}
+        shell: pwsh
+
+      - name: Commit and push cache
+        working-directory: .cache
+        shell: pwsh
+        run: |
+          git config user.email "jesse.houwing@gmail.com"
+          git config user.name "Jesse Houwing"
+          git add -A
+          if ($LASTEXITCODE -ne 0) { throw "Failed to stage cache changes" }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1) {
+            git commit --quiet -m "Update .cache"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to commit cache changes" }
+            git push origin HEAD:refs/heads/cache
+            if ($LASTEXITCODE -ne 0) { throw "Failed to push cache changes" }
+          } elseif ($LASTEXITCODE -ne 0) {
+            throw "Failed to inspect cache changes"
+          }
+
       - name: Generate azure-pipelines-marketplace-tasks.json
         run: |
-          .\02-generate-renovate-data-marketplace.ps1
-        shell: pwsh 
+          .\02-generate-renovate-data-marketplace.ps1 -CachePath ../.cache `
+            -FullRebuild:($env:FULL_REBUILD -eq "true") `
+            -Verbose:($env:VERBOSE_LOGGING -eq "true") `
+            -ReportPath "$env:RUNNER_TEMP/marketplace-report.json"
+        working-directory: src
+        env:
+          SKIP_COMMIT: "true"
+          FULL_REBUILD: ${{ github.event.schedule == '5 4 * * 0' || inputs.full_rebuild }}
+          VERBOSE_LOGGING: ${{ inputs.verbose }}
+        shell: pwsh
+
+      - name: Upload marketplace report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: marketplace-report
+          path: ${{ runner.temp }}/marketplace-report.json
+          if-no-files-found: error
 
       - name: Generate azure-pipelines-builtin-tasks.json
         run: |
           .\03-generate-renovate-data-builtin.ps1
+        working-directory: src
         env:
           AZURE_DEVOPS_PAT: ${{ secrets.AZURE_DEVOPS_PAT }}
           AZURE_DEVOPS_ORG: ${{ vars.AZURE_DEVOPS_ORG }}
+          SKIP_COMMIT: "true"
         shell: pwsh
+
+      - name: Commit and push summaries
+        working-directory: .cache
+        shell: pwsh
+        run: |
+          git add -- .summaries
+          if ($LASTEXITCODE -ne 0) { throw "Failed to stage summaries" }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1) {
+            git commit --quiet -m "Update marketplace summaries"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to commit summaries" }
+            git push origin HEAD:refs/heads/cache
+            if ($LASTEXITCODE -ne 0) { throw "Failed to push summaries" }
+          } elseif ($LASTEXITCODE -ne 0) {
+            throw "Failed to inspect summary changes"
+          }
+
+      - name: Commit and push generated data
+        working-directory: src
+        shell: pwsh
+        run: |
+          git config user.email "jesse.houwing@gmail.com"
+          git config user.name "Jesse Houwing"
+          git add azure-pipelines-marketplace-tasks.json azure-pipelines-builtin-tasks.json
+          if ($LASTEXITCODE -ne 0) { throw "Failed to stage generated data" }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1) {
+            git commit --quiet -m "Update generated task data"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to commit generated data" }
+            git push origin HEAD:refs/heads/main
+            if ($LASTEXITCODE -ne 0) { throw "Failed to push generated data" }
+          } elseif ($LASTEXITCODE -ne 0) {
+            throw "Failed to inspect generated data changes"
+          }

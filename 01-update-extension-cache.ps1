@@ -1,10 +1,28 @@
+[CmdletBinding()]
+param (
+    [string]$CachePath = ".cache"
+)
+
 $skipCache = $env:USE_CACHE -eq "false"
 $skipCommit = $env:SKIP_COMMIT -eq "true"
 
-& git config --local user.email "jesse.houwing@gmail.com"
-& git config --local user.name "Jesse Houwing"
-
 $ErrorActionPreference = "Stop"
+. "$PSScriptRoot/lib/marketplace-cache.ps1"
+
+if (-not $skipCommit) {
+    $cacheGitRoot = & git -C $CachePath rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0) { throw "Cache path must be a Git checkout: $CachePath" }
+    if ([System.IO.Path]::GetFullPath($cacheGitRoot).TrimEnd('\', '/') -ne
+        (Resolve-Path -LiteralPath $CachePath).ProviderPath.TrimEnd('\', '/')) {
+        throw "Cache path must be the root of its own Git checkout: $CachePath"
+    }
+    & git -C $CachePath config --local user.email "jesse.houwing@gmail.com"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to configure cache Git email" }
+    & git -C $CachePath config --local user.name "Jesse Houwing"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to configure cache Git name" }
+}
+
+Assert-CacheLayout $CachePath
 
 function Import-Extensions {
     [cmdletbinding()]
@@ -297,7 +315,7 @@ function format-taskmanifests {
                 author       = $taskJson.author
             }
 
-            write-output "Normalizing task manifest: $($taskJson.name) $($taskJson.version.Major).$($taskJson.version.Minor).$($taskJson.version.Patch)"
+            Write-Verbose "Normalizing task manifest: $($taskJson.name) $($taskJson.version.Major).$($taskJson.version.Minor).$($taskJson.version.Patch)"
 
             ConvertTo-Json -Depth 100 $result | Set-Content -Path $taskJsonFile.FullName
         }
@@ -314,17 +332,20 @@ function write-commit {
         [string]$message
     )
 
+    if ($skipCommit) {
+        return
+    }
+
     write-output "::group::Git commit: $message"
 
-    & git add . | Out-Null
-    (& git diff HEAD --exit-code) | Out-null
-    if ($LASTEXITCODE -ne 0) {
-        if ($skipCommit) {
-            return
-        }
-
-        & git commit -m $message
+    & git -C $CachePath add -A -- .
+    if ($LASTEXITCODE -ne 0) { throw "Failed to stage cache changes" }
+    & git -C $CachePath diff --cached --quiet
+    if ($LASTEXITCODE -eq 1) {
+        & git -C $CachePath commit -m $message
+        if ($LASTEXITCODE -ne 0) { throw "Failed to commit cache changes" }
     }
+    elseif ($LASTEXITCODE -ne 0) { throw "Failed to inspect cache changes" }
 
     write-output "::endgroup::"
 }
@@ -351,8 +372,8 @@ $max = 0
 $extensions = @()
 $extensionsToProcess = @()
 $updatedExtensions = @()
-$cacheFile = ".cache/extensions.json"
-mkdir -path ".cache" -Force | out-null
+$cacheFile = Join-Path $CachePath "extensions.json"
+mkdir -path $CachePath -Force | out-null
 $cachedExtensions = @()
 $highWatermark = $null
 
@@ -427,14 +448,14 @@ foreach ($extension in $extensionsToProcess) {
     $extensionId = $extension.extensionName
 
     write-progress -activity "Processing extensions" -status "$extensionsProcessed - $($extensionsToProcess.count) | $publisherId/$extensionId" -percentComplete (($extensionsProcessed / $($extensionsToProcess.count)) * 100)
-    write-output "Processing extensions | $extensionsProcessed - $($extensionsToProcess.count) | $publisherId/$extensionId"
+    Write-Verbose "Processing extensions | $extensionsProcessed - $($extensionsToProcess.count) | $publisherId/$extensionId"
     $ProgressPreference = "silentlycontinue"
     $extensionsProcessed += 1
 
-    write-output "::group::$publisherId/$extensionId"
-    mkdir -path ".cache/$publisherId/$extensionId/" -Force | out-null
+    $extensionPath = Join-Path $CachePath (Get-ExtensionRelativePath $publisherId $extensionId)
+    mkdir -path $extensionPath -Force | out-null
 
-    $extensionDataFile = ".cache/$publisherId/$extensionId/extension.json"
+    $extensionDataFile = Join-Path $extensionPath "extension.json"
     $fetchExtensionData = $true
     if (Test-Path -Path $extensionDataFile -PathType Leaf) {
         $extensionData = get-content -raw -Path $extensionDataFile | ConvertFrom-Json -Depth 100
@@ -453,8 +474,8 @@ foreach ($extension in $extensionsToProcess) {
         $publisherId = $publisherId
         $extensionId = $extensionId
 
-        $savePath = ".cache/$publisherId/$extensionId/$($version.version).vsix"
-        $extractedPath = ".cache/$publisherId/$extensionId/$($version.version)/"
+        $savePath = Join-Path $extensionPath "$($version.version).vsix"
+        $extractedPath = Join-Path $extensionPath $version.version
         $vsixUrl = ($version.files ?? @()) | where-object { $_.assetType -eq "Microsoft.VisualStudio.Services.VSIXPackage" } | select-object -ExpandProperty source
         $vsixManifestUrl = ($version.files ?? @()) | where-object { $_.assetType -eq "Microsoft.VisualStudio.Services.VsixManifest" } | select-object -ExpandProperty source
 
@@ -462,7 +483,7 @@ foreach ($extension in $extensionsToProcess) {
             -not (Test-Path -Path $extractedPath -PathType Container) -or
             (-not $vsixManifestUrl -and -not (test-path -path "$extractedPath/extension.vsixmanifest" -PathType Leaf))
         ) {
-            write-output "Downloading VSIX: $($version.version)"
+            Write-Verbose "Downloading VSIX: $($version.version)"
             try {
                 Invoke-WebRequest -Uri $vsixUrl -OutFile $savePath -TimeoutSec 300
                 (& 7z x $savePath "-o$extractedPath" "task.json" "extension.vsixmanifest" "extension.vsomanifest" -y -r -bd -aoa -spd -bb0) | out-null
@@ -481,19 +502,20 @@ foreach ($extension in $extensionsToProcess) {
         }
 
         if ($vsixManifestUrl -and (-not(test-path -path "$extractedPath/extension.vsixmanifest" -PathType Leaf))) {
-            write-output "Downloading VSIX Manifest: $($version.version)"
+            Write-Verbose "Downloading VSIX Manifest: $($version.version)"
             mkdir $extractedPath -Force | out-null
             Invoke-WebRequest -Uri $vsixManifestUrl -OutFile "$extractedPath/extension.vsixmanifest"
             Set-Content -path "$extractedPath/.completed" -value "true" -Force
         }
     }
 
-    write-output "::endgroup::"
 }
 
+Write-Output "Cache refresh: $extensionsProcessed extensions processed."
 write-commit -message "Update .cache"
 if (-not $skipCommit) {
-    & git push
+    & git -C $CachePath push
+    if ($LASTEXITCODE -ne 0) { throw "Failed to push cache changes" }
 }
 
 
