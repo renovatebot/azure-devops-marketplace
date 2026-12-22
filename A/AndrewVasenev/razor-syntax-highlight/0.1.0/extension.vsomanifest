@@ -1,0 +1,1748 @@
+{
+    "manifestVersion": 1,
+    "scopes": [],
+    "repository": {
+        "type": "git",
+        "uri": "https://github.com/Andersen27/razor-syntax-highlight"
+    },
+    "contributions": [
+        {
+            "id": "razor-language",
+            "type": "ms.vss-features.code-editor-language",
+            "targets": [
+                "ms.vss-features.editor"
+            ],
+            "properties": {
+                "extensions": [
+                    ".razor",
+                    ".cshtml"
+                ],
+                "language": {
+                    "defaultToken": "",
+                    "tokenPostfix": ".razor",
+                    "start": "root",
+                    "brackets": [
+                        {
+                            "open": "{",
+                            "close": "}",
+                            "token": "delimiter.bracket"
+                        },
+                        {
+                            "open": "[",
+                            "close": "]",
+                            "token": "delimiter.square"
+                        },
+                        {
+                            "open": "(",
+                            "close": ")",
+                            "token": "delimiter.parenthesis"
+                        }
+                    ],
+                    "keywords": [
+                        "extern",
+                        "alias",
+                        "using",
+                        "bool",
+                        "decimal",
+                        "sbyte",
+                        "byte",
+                        "short",
+                        "ushort",
+                        "int",
+                        "uint",
+                        "long",
+                        "ulong",
+                        "char",
+                        "float",
+                        "double",
+                        "object",
+                        "dynamic",
+                        "string",
+                        "assembly",
+                        "is",
+                        "as",
+                        "ref",
+                        "out",
+                        "this",
+                        "base",
+                        "new",
+                        "typeof",
+                        "void",
+                        "checked",
+                        "unchecked",
+                        "default",
+                        "delegate",
+                        "var",
+                        "const",
+                        "if",
+                        "else",
+                        "switch",
+                        "case",
+                        "while",
+                        "do",
+                        "for",
+                        "foreach",
+                        "in",
+                        "break",
+                        "continue",
+                        "goto",
+                        "return",
+                        "throw",
+                        "try",
+                        "catch",
+                        "finally",
+                        "lock",
+                        "yield",
+                        "from",
+                        "let",
+                        "where",
+                        "join",
+                        "on",
+                        "equals",
+                        "into",
+                        "orderby",
+                        "ascending",
+                        "descending",
+                        "select",
+                        "group",
+                        "by",
+                        "namespace",
+                        "partial",
+                        "class",
+                        "struct",
+                        "record",
+                        "interface",
+                        "enum",
+                        "field",
+                        "event",
+                        "method",
+                        "param",
+                        "public",
+                        "protected",
+                        "internal",
+                        "private",
+                        "abstract",
+                        "sealed",
+                        "static",
+                        "readonly",
+                        "volatile",
+                        "virtual",
+                        "override",
+                        "params",
+                        "get",
+                        "set",
+                        "add",
+                        "remove",
+                        "operator",
+                        "true",
+                        "false",
+                        "implicit",
+                        "explicit",
+                        "null",
+                        "async",
+                        "await",
+                        "fixed",
+                        "sizeof",
+                        "stackalloc",
+                        "unsafe",
+                        "nameof",
+                        "when"
+                    ],
+                    "operators": [
+                        "=",
+                        "??",
+                        "||",
+                        "&&",
+                        "|",
+                        "^",
+                        "&",
+                        "==",
+                        "!=",
+                        "<=",
+                        ">=",
+                        "<<",
+                        "+",
+                        "-",
+                        "*",
+                        "/",
+                        "%",
+                        "!",
+                        "~",
+                        "++",
+                        "--",
+                        "+=",
+                        "-=",
+                        "*=",
+                        "/=",
+                        "%=",
+                        "&=",
+                        "|=",
+                        "^=",
+                        "<<=",
+                        ">>=",
+                        ">>>",
+                        ">>",
+                        "=>",
+                        "->",
+                        "?"
+                    ],
+                    "symbols": "[=><!~?:&|+\\-*\\/\\^%]+",
+                    "escapes": "\\\\(?:[abfnrtv\\\\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+                    "tokenizer": {
+                        "root": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@razor"
+                            },
+                            {
+                                "include": "@markup"
+                            },
+                            [
+                                "[{}]",
+                                ""
+                            ],
+                            {
+                                "include": "@text"
+                            }
+                        ],
+                        "markupInCode": [
+                            [
+                                "^[ \\t]*(?:break[ \\t]*;|continue[ \\t]*;|default[ \\t]*:|case\\b[^\\n]*:[ \\t]*$|else[ \\t]*(?:\\{|if\\b|$)|return\\b[^\\n]*;[ \\t]*$|throw\\b[^\\n]*;[ \\t]*$)",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@razor"
+                            },
+                            {
+                                "include": "@markup"
+                            },
+                            [
+                                "\\{+[^{}@]*\\}+",
+                                ""
+                            ],
+                            [
+                                "\\{",
+                                ""
+                            ],
+                            [
+                                "\\}",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@text"
+                            }
+                        ],
+                        "markupLine": [
+                            [
+                                "^[\\s\\S]",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@razor"
+                            },
+                            {
+                                "include": "@markup"
+                            },
+                            [
+                                "[{}]",
+                                ""
+                            ],
+                            {
+                                "include": "@text"
+                            }
+                        ],
+                        "ws": [
+                            [
+                                "[ \\t]+",
+                                ""
+                            ]
+                        ],
+                        "razor": [
+                            [
+                                "[@][@]",
+                                "string.escape"
+                            ],
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "(@)(\\{)",
+                                [
+                                    "keyword.flow",
+                                    {
+                                        "token": "@brackets",
+                                        "next": "@csBodyStart"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(@)(\\()",
+                                [
+                                    "keyword.flow",
+                                    {
+                                        "token": "@brackets",
+                                        "next": "@csExpr"
+                                    }
+                                ]
+                            ],
+                            [
+                                "@:",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@markupLine"
+                                }
+                            ],
+                            [
+                                "@(?=<)",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@markupInCode"
+                                }
+                            ],
+                            [
+                                "@(?:code|functions)(?=[\\s{(]|$)",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csBlockDirect"
+                                }
+                            ],
+                            [
+                                "[@](?:section)(?=[\\s{(]|$)",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csSectionName"
+                                }
+                            ],
+                            [
+                                "@(?:if|else|for|foreach|while|do|switch|try|catch|finally|lock)(?=[\\s(]|$)",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csCtrlHead"
+                                }
+                            ],
+                            [
+                                "[@](?:using)(?=\\s*\\()",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csCtrlHead"
+                                }
+                            ],
+                            [
+                                "@(?:page|model|using|inject|inherits|implements|layout|namespace|attribute|rendermode|preservewhitespace|typeparam|addTagHelper|removeTagHelper|tagHelperPrefix|helper)(?=[\\s(\\\"']|$)",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csDirectiveTail"
+                                }
+                            ],
+                            [
+                                "@(?![@$\"\\d])",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csImplicit"
+                                }
+                            ]
+                        ],
+                        "markup": [
+                            [
+                                "<!--",
+                                {
+                                    "token": "comment",
+                                    "next": "@htmlComment"
+                                }
+                            ],
+                            [
+                                "<!\\[CDATA\\[",
+                                {
+                                    "token": "string",
+                                    "next": "@cdata"
+                                }
+                            ],
+                            [
+                                "<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]",
+                                {
+                                    "token": "metatag",
+                                    "next": "@doctype"
+                                }
+                            ],
+                            [
+                                "(<)([sS][cC][rR][iI][pP][tT])(?=[\\s/>])",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "tag",
+                                        "next": "@tagScript"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<)([sS][tT][Yy][Ll][Ee])(?=[\\s/>])",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "tag",
+                                        "next": "@tagStyle"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<)([pP][rR][eE])(?=[\\s/>])",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "tag",
+                                        "next": "@tagPre"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<)([tT][eE][xX][tT])(\\s*>)",
+                                [
+                                    "delimiter",
+                                    "keyword.flow",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<)([tT][eE][xX][tT])",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "keyword.flow",
+                                        "next": "@tag"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<\\/)([tT][eE][xX][tT])(\\s*>)",
+                                [
+                                    "delimiter",
+                                    "keyword.flow",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<\\/)((?:[sS][cC][rR][iI][pP][tT]|[sS][tT][Yy][Ll][Ee]|[pP][rR][eE]))(\\s*>)",
+                                [
+                                    "delimiter",
+                                    "tag",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<\\/)((?:[sS][cC][rR][iI][pP][tT]|[sS][tT][Yy][Ll][Ee]|[pP][rR][eE]))",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "tag",
+                                        "next": "@tagEnd"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<)([A-Z][\\w:.-]*)(\\s*\\/>)",
+                                [
+                                    "delimiter",
+                                    "type",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<)([A-Z][\\w:.-]*)",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "type",
+                                        "next": "@tagComponent"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<\\/)([A-Z][\\w:.-]*)(\\s*>)",
+                                [
+                                    "delimiter",
+                                    "type",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<\\/)([A-Z][\\w:.-]*)",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "type",
+                                        "next": "@tagEnd"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<)(!?[\\w:.-]+)(\\s*\\/>)",
+                                [
+                                    "delimiter",
+                                    "tag",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<)(!?[\\w:.-]+)",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "tag",
+                                        "next": "@tag"
+                                    }
+                                ]
+                            ],
+                            [
+                                "(<\\/)(!?[\\w:.-]+)(\\s*>)",
+                                [
+                                    "delimiter",
+                                    "tag",
+                                    "delimiter"
+                                ]
+                            ],
+                            [
+                                "(<\\/)(!?[\\w:.-]+)",
+                                [
+                                    "delimiter",
+                                    {
+                                        "token": "tag",
+                                        "next": "@tagEnd"
+                                    }
+                                ]
+                            ],
+                            [
+                                "<",
+                                "delimiter"
+                            ]
+                        ],
+                        "text": [
+                            [
+                                "([^<@\\w{}]|\\w(?!@(?!@)))+",
+                                ""
+                            ],
+                            [
+                                "\\w@(?!@)",
+                                ""
+                            ]
+                        ],
+                        "razorComment": [
+                            [
+                                "\\*@",
+                                {
+                                    "token": "comment",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "[^*]+",
+                                "comment"
+                            ],
+                            [
+                                "\\*",
+                                "comment"
+                            ]
+                        ],
+                        "htmlComment": [
+                            [
+                                "-->",
+                                {
+                                    "token": "comment",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "[^\\-<]+",
+                                "comment"
+                            ],
+                            [
+                                "\\-(?!->)",
+                                "comment"
+                            ],
+                            [
+                                "<",
+                                "comment"
+                            ]
+                        ],
+                        "doctype": [
+                            [
+                                "[^>]+",
+                                "metatag"
+                            ],
+                            [
+                                ">",
+                                {
+                                    "token": "metatag",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "cdata": [
+                            [
+                                "\\]\\]>",
+                                {
+                                    "token": "string",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "[^\\]]+",
+                                "string"
+                            ],
+                            [
+                                "\\](?!\\]>)",
+                                "string"
+                            ]
+                        ],
+                        "directiveAttrs": [
+                            [
+                                "(@[A-Za-z_][\\w:.-]*)(\\s*=)",
+                                [
+                                    "keyword",
+                                    {
+                                        "token": "delimiter",
+                                        "next": "@csAttrValue"
+                                    }
+                                ]
+                            ],
+                            [
+                                "@[A-Za-z_][\\w:.-]*",
+                                "keyword"
+                            ]
+                        ],
+                        "tagAttrs": [
+                            {
+                                "include": "@directiveAttrs"
+                            },
+                            [
+                                "(asp-[\\w-]+)(\\s*=)",
+                                [
+                                    "attribute.name",
+                                    {
+                                        "token": "delimiter",
+                                        "next": "@csAttrValue"
+                                    }
+                                ]
+                            ],
+                            [
+                                "asp-[\\w-]+",
+                                "attribute.name"
+                            ],
+                            [
+                                "([\\w:.-]+)(\\s*=)",
+                                [
+                                    "attribute.name",
+                                    {
+                                        "token": "delimiter",
+                                        "next": "@attrValue"
+                                    }
+                                ]
+                            ],
+                            [
+                                "[\\w:.-]+",
+                                "attribute.name"
+                            ],
+                            [
+                                "=",
+                                "delimiter"
+                            ],
+                            [
+                                "@",
+                                ""
+                            ]
+                        ],
+                        "tag": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@tagAttrs"
+                            },
+                            [
+                                "\\/>",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                ">",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "tagComponent": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@directiveAttrs"
+                            },
+                            [
+                                "([\\w:.-]+)(\\s*=)",
+                                [
+                                    "type",
+                                    {
+                                        "token": "delimiter",
+                                        "next": "@csAttrValue"
+                                    }
+                                ]
+                            ],
+                            [
+                                "[\\w:.-]+",
+                                "type"
+                            ],
+                            [
+                                "=",
+                                "delimiter"
+                            ],
+                            [
+                                "@",
+                                ""
+                            ],
+                            [
+                                "\\/>",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                ">",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "tagScript": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@tagAttrs"
+                            },
+                            [
+                                "\\/>",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                ">",
+                                {
+                                    "token": "delimiter",
+                                    "switchTo": "@scriptContent"
+                                }
+                            ]
+                        ],
+                        "tagStyle": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@tagAttrs"
+                            },
+                            [
+                                "\\/>",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                ">",
+                                {
+                                    "token": "delimiter",
+                                    "switchTo": "@styleContent"
+                                }
+                            ]
+                        ],
+                        "tagEnd": [
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                ">",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "preContent": [
+                            [
+                                "<\\/(?=[pP][rR][eE](?=[\\s/>]))",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@razor"
+                            },
+                            {
+                                "include": "@markup"
+                            },
+                            [
+                                "[{}]",
+                                ""
+                            ],
+                            {
+                                "include": "@text"
+                            }
+                        ],
+                        "tagPre": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@tagAttrs"
+                            },
+                            [
+                                "\\/>",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                ">",
+                                {
+                                    "token": "delimiter",
+                                    "switchTo": "@preContent"
+                                }
+                            ]
+                        ],
+                        "attrValue": [
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "\"",
+                                {
+                                    "token": "attribute.value",
+                                    "switchTo": "@attrDq"
+                                }
+                            ],
+                            [
+                                "'",
+                                {
+                                    "token": "attribute.value",
+                                    "switchTo": "@attrSq"
+                                }
+                            ],
+                            [
+                                "(?:[^\\s\"'=<`>@/]|\\/(?!>))+",
+                                {
+                                    "token": "attribute.value",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "attrExpr": [
+                            [
+                                "[@][@]",
+                                "string.escape"
+                            ],
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "(@)(\\()",
+                                [
+                                    "keyword.flow",
+                                    {
+                                        "token": "@brackets",
+                                        "next": "@csExpr"
+                                    }
+                                ]
+                            ],
+                            [
+                                "@(?![@$\"\\d])",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csImplicit"
+                                }
+                            ]
+                        ],
+                        "attrDq": [
+                            [
+                                "\"",
+                                {
+                                    "token": "attribute.value",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@attrExpr"
+                            },
+                            [
+                                "([^\"@\\w]|\\w(?!@(?!@)))+",
+                                "attribute.value"
+                            ],
+                            [
+                                "\\w@(?!@)",
+                                "attribute.value"
+                            ]
+                        ],
+                        "attrSq": [
+                            [
+                                "'",
+                                {
+                                    "token": "attribute.value",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@attrExpr"
+                            },
+                            [
+                                "([^'@\\w]|\\w(?!@(?!@)))+",
+                                "attribute.value"
+                            ],
+                            [
+                                "\\w@(?!@)",
+                                "attribute.value"
+                            ]
+                        ],
+                        "scriptContent": [
+                            [
+                                "<\\/(?=[sS][cC][rR][iI][pP][tT](?=[\\s/>]))",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@razor"
+                            },
+                            {
+                                "include": "@text"
+                            }
+                        ],
+                        "styleContent": [
+                            [
+                                "<\\/(?=[sS][tT][Yy][Ll][Ee](?=[\\s/>]))",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@razor"
+                            },
+                            {
+                                "include": "@text"
+                            }
+                        ],
+                        "csAttrValue": [
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "\"",
+                                {
+                                    "token": "attribute.value",
+                                    "switchTo": "@csAttrDq"
+                                }
+                            ],
+                            [
+                                "'",
+                                {
+                                    "token": "attribute.value",
+                                    "switchTo": "@csAttrSq"
+                                }
+                            ],
+                            [
+                                "(?:@[\\w.-]+|[^\\s\"'=<`>@])+",
+                                {
+                                    "token": "identifier",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csAttrDq": [
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "\"",
+                                {
+                                    "token": "attribute.value",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "(@)(\\()",
+                                [
+                                    "keyword.flow",
+                                    {
+                                        "token": "@brackets",
+                                        "next": "@csExpr"
+                                    }
+                                ]
+                            ],
+                            [
+                                "@(?=[A-Za-z_])",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csImplicit"
+                                }
+                            ],
+                            [
+                                "[{(\\[]",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            {
+                                "include": "@csCore"
+                            }
+                        ],
+                        "csAttrSq": [
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "'",
+                                {
+                                    "token": "attribute.value",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "(@)(\\()",
+                                [
+                                    "keyword.flow",
+                                    {
+                                        "token": "@brackets",
+                                        "next": "@csExpr"
+                                    }
+                                ]
+                            ],
+                            [
+                                "@(?=[A-Za-z_])",
+                                {
+                                    "token": "keyword.flow",
+                                    "next": "@csImplicit"
+                                }
+                            ],
+                            [
+                                "[{(\\[]",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            {
+                                "include": "@csCore"
+                            }
+                        ],
+                        "csComment": [
+                            [
+                                "\\/\\/.*$",
+                                "comment"
+                            ],
+                            [
+                                "\\/\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@comment"
+                                }
+                            ]
+                        ],
+                        "comment": [
+                            [
+                                "[^/*]+",
+                                "comment"
+                            ],
+                            [
+                                "\\*\\/",
+                                {
+                                    "token": "comment",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "[/*]",
+                                "comment"
+                            ]
+                        ],
+                        "csPreprocessor": [
+                            [
+                                "^[ \\t]+(?=#)",
+                                ""
+                            ],
+                            [
+                                "#\\w+",
+                                "keyword"
+                            ]
+                        ],
+                        "csCore": [
+                            [
+                                "[a-zA-Z_]\\w*",
+                                {
+                                    "cases": {
+                                        "@keywords": "keyword",
+                                        "@default": "identifier"
+                                    }
+                                }
+                            ],
+                            [
+                                "[$@]{0,2}\"{3,}",
+                                {
+                                    "token": "string",
+                                    "next": "@csRaw"
+                                }
+                            ],
+                            [
+                                "[$@]{2}\"",
+                                {
+                                    "token": "string",
+                                    "next": "@csVerbatimInterp"
+                                }
+                            ],
+                            [
+                                "@\"",
+                                {
+                                    "token": "string",
+                                    "next": "@csVerbatim"
+                                }
+                            ],
+                            [
+                                "\\$\"",
+                                {
+                                    "token": "string",
+                                    "next": "@csInterp"
+                                }
+                            ],
+                            [
+                                "\"([^\"\\\\]|\\\\.)*$",
+                                "string.invalid"
+                            ],
+                            [
+                                "\"",
+                                {
+                                    "token": "string",
+                                    "next": "@csString"
+                                }
+                            ],
+                            [
+                                "'(?:[^\\\\']|\\\\.)*'",
+                                "string"
+                            ],
+                            [
+                                "0[xX][0-9a-fA-F_]+[uUlL]{0,2}|0[bB][01_]+[uUlL]{0,2}",
+                                "number.hex"
+                            ],
+                            [
+                                "[0-9][\\d_]*(?:\\.[\\d_]+)?(?:[eE][+-]?\\d+)?[fFdDmM]",
+                                "number.float"
+                            ],
+                            [
+                                "[0-9][\\d_]*\\.[\\d_]+(?:[eE][+-]?\\d+)?",
+                                "number.float"
+                            ],
+                            [
+                                "[0-9][\\d_]*[eE][+-]?\\d+",
+                                "number.float"
+                            ],
+                            [
+                                "[0-9][\\d_]*[uUlL]{0,2}",
+                                "number"
+                            ],
+                            [
+                                "[<>](?!@symbols)",
+                                "delimiter"
+                            ],
+                            [
+                                "[;,.:]",
+                                "delimiter"
+                            ],
+                            [
+                                "@symbols",
+                                {
+                                    "cases": {
+                                        "@operators": "delimiter",
+                                        "@default": ""
+                                    }
+                                }
+                            ]
+                        ],
+                        "csString": [
+                            [
+                                "[^\\\\\"]+",
+                                "string"
+                            ],
+                            [
+                                "@escapes",
+                                "string.escape"
+                            ],
+                            [
+                                "\\\\.",
+                                "string.escape.invalid"
+                            ],
+                            [
+                                "\"",
+                                {
+                                    "token": "string",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csVerbatim": [
+                            [
+                                "[^\"]+",
+                                "string"
+                            ],
+                            [
+                                "\"\"",
+                                "string.escape"
+                            ],
+                            [
+                                "\"",
+                                {
+                                    "token": "string",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csInterp": [
+                            [
+                                "@escapes",
+                                "string.escape"
+                            ],
+                            [
+                                "\\\\.",
+                                "string.escape.invalid"
+                            ],
+                            [
+                                "\\{\\{|\\}\\}",
+                                "string.escape"
+                            ],
+                            [
+                                "\\{",
+                                {
+                                    "token": "string",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            [
+                                "[^\\\\{}\"]+",
+                                "string"
+                            ],
+                            [
+                                "\"",
+                                {
+                                    "token": "string",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csVerbatimInterp": [
+                            [
+                                "\"\"",
+                                "string.escape"
+                            ],
+                            [
+                                "\\{\\{|\\}\\}",
+                                "string.escape"
+                            ],
+                            [
+                                "\\{",
+                                {
+                                    "token": "string",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            [
+                                "[^{}\"]+",
+                                "string"
+                            ],
+                            [
+                                "\"",
+                                {
+                                    "token": "string",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csRaw": [
+                            [
+                                "\"{3,}",
+                                {
+                                    "token": "string",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "[^\"]+",
+                                "string"
+                            ],
+                            [
+                                "\"",
+                                "string"
+                            ]
+                        ],
+                        "csExpr": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            {
+                                "include": "@csPreprocessor"
+                            },
+                            [
+                                "@[a-zA-Z_]\\w*",
+                                "identifier"
+                            ],
+                            [
+                                "[{(\\[]",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            [
+                                "[})\\]]",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@csCore"
+                            }
+                        ],
+                        "csBodyCommon": [
+                            [
+                                "^[ \\t]*(?=<[/!A-Za-z])",
+                                {
+                                    "token": "",
+                                    "next": "@markupInCode"
+                                }
+                            ],
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            {
+                                "include": "@csPreprocessor"
+                            },
+                            [
+                                ";(?=\\s*<[/!A-Za-z])",
+                                {
+                                    "token": "delimiter",
+                                    "next": "@markupInCode"
+                                }
+                            ],
+                            {
+                                "include": "@razor"
+                            },
+                            [
+                                "[[\\]()]",
+                                {
+                                    "token": "@brackets"
+                                }
+                            ],
+                            {
+                                "include": "@csCore"
+                            }
+                        ],
+                        "csBodyStart": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "<(?=[/!A-Za-z])",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@markupInCode"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "switchTo": "@csBody"
+                                }
+                            ]
+                        ],
+                        "csBody": [
+                            [
+                                "\\{",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csBodyStart"
+                                }
+                            ],
+                            [
+                                "\\}",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@csBodyCommon"
+                            }
+                        ],
+                        "csCtrlHead": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            [
+                                "\\(",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            [
+                                "\\{",
+                                {
+                                    "token": "@brackets",
+                                    "switchTo": "@csCtrlBodyStart"
+                                }
+                            ],
+                            [
+                                ";",
+                                {
+                                    "token": "delimiter",
+                                    "switchTo": "@csCtrlTail"
+                                }
+                            ],
+                            [
+                                "[a-zA-Z_]\\w*",
+                                {
+                                    "cases": {
+                                        "@keywords": "keyword",
+                                        "@default": "identifier"
+                                    }
+                                }
+                            ],
+                            [
+                                "\\.",
+                                "delimiter"
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csCtrlBodyStart": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "<(?=[/!A-Za-z])",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@markupInCode"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "switchTo": "@csCtrlBody"
+                                }
+                            ]
+                        ],
+                        "csCtrlBody": [
+                            [
+                                "\\{",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csBodyStart"
+                                }
+                            ],
+                            [
+                                "\\}",
+                                {
+                                    "token": "@brackets",
+                                    "switchTo": "@csCtrlTail"
+                                }
+                            ],
+                            {
+                                "include": "@csBodyCommon"
+                            }
+                        ],
+                        "csCtrlTail": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            [
+                                "(?:else|catch|finally|while)\\b",
+                                {
+                                    "token": "keyword.flow",
+                                    "switchTo": "@csCtrlHead"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csBlockDirect": [
+                            {
+                                "include": "@ws"
+                            },
+                            {
+                                "include": "@csComment"
+                            },
+                            [
+                                "\\{",
+                                {
+                                    "token": "@brackets",
+                                    "switchTo": "@csBodyStart"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csSectionName": [
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "[a-zA-Z_]\\w*",
+                                {
+                                    "token": "identifier",
+                                    "switchTo": "@csBlockDirect"
+                                }
+                            ],
+                            [
+                                "\\{",
+                                {
+                                    "token": "@brackets",
+                                    "switchTo": "@csBodyStart"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csDirectiveTail": [
+                            [
+                                "^[\\s\\S]",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "\\/\\/.*$",
+                                "comment"
+                            ],
+                            [
+                                "@\\*",
+                                {
+                                    "token": "comment",
+                                    "next": "@razorComment"
+                                }
+                            ],
+                            [
+                                "\"([^\"\\\\]|\\\\.)*\"",
+                                "string"
+                            ],
+                            [
+                                "@[a-zA-Z_]\\w*",
+                                "identifier"
+                            ],
+                            [
+                                "[a-zA-Z_]\\w*",
+                                {
+                                    "cases": {
+                                        "@keywords": "keyword",
+                                        "@default": "identifier"
+                                    }
+                                }
+                            ],
+                            [
+                                "[<>()\\[\\],.:*=?;]",
+                                "delimiter"
+                            ]
+                        ],
+                        "csImplicit": [
+                            [
+                                "^[\\s\\S]",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            [
+                                "await\\b",
+                                {
+                                    "token": "keyword",
+                                    "switchTo": "@csImplicitAwait"
+                                }
+                            ],
+                            [
+                                "[a-zA-Z_]\\w*",
+                                {
+                                    "cases": {
+                                        "@keywords": "keyword",
+                                        "@default": "identifier"
+                                    }
+                                }
+                            ],
+                            [
+                                "(\\??\\.|!\\.)([a-zA-Z_]\\w*)",
+                                [
+                                    "delimiter",
+                                    {
+                                        "cases": {
+                                            "@keywords": "keyword",
+                                            "@default": "identifier"
+                                        }
+                                    }
+                                ]
+                            ],
+                            [
+                                "\\(",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            [
+                                "\\[",
+                                {
+                                    "token": "@brackets",
+                                    "next": "@csExpr"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ],
+                        "csImplicitAwait": [
+                            [
+                                "^[\\s\\S]",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ],
+                            {
+                                "include": "@ws"
+                            },
+                            [
+                                "[a-zA-Z_]\\w*",
+                                {
+                                    "token": "identifier",
+                                    "switchTo": "@csImplicit"
+                                }
+                            ],
+                            [
+                                ".",
+                                {
+                                    "token": "@rematch",
+                                    "next": "@pop"
+                                }
+                            ]
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "contributionTypes": []
+}
