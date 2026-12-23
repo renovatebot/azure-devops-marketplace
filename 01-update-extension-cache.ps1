@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param (
-    [string]$CachePath = ".cache"
+    [string]$CachePath = ".cache",
+    [switch]$FullInventory
 )
 
 $skipCache = $env:USE_CACHE -eq "false"
@@ -256,6 +257,56 @@ function Get-ExtensionLastUpdated {
     )
 }
 
+function Test-ExtensionData {
+    param ($Data, $Extension)
+
+    if ($Data -isnot [PSCustomObject] -or
+        $Data.publisher.publisherName -ne $Extension.publisher.publisherName -or
+        $Data.extensionName -ne $Extension.extensionName -or
+        $Data.versions -isnot [array] -or
+        -not $Data.lastUpdated) {
+        return $false
+    }
+
+    try {
+        return (Get-ExtensionLastUpdated -Extension $Data) -ge (Get-ExtensionLastUpdated -Extension $Extension)
+    }
+    catch {
+        return $false
+    }
+}
+
+function Get-ExtensionData {
+    param ($Extension)
+
+    $publisherId = $Extension.publisher.publisherName
+    $extensionId = $Extension.extensionName
+    $maxAttempts = 3
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        if ($attempt -gt 1) {
+            Start-Sleep -Seconds 5
+        }
+
+        try {
+            $output = & tfx extension show --auth-type pat --token $token --service-url $marketplace --publisher $publisherId --extension-id $extensionId --json --no-color --no-prompt
+            $exitCode = $LASTEXITCODE
+            if ($exitCode -ne 0) {
+                throw "tfx exited with code $exitCode"
+            }
+            $data = $output | ConvertFrom-Json -Depth 100
+            if (-not (Test-ExtensionData -Data $data -Extension $Extension)) {
+                throw "response was missing, invalid, or older than the inventory"
+            }
+            return $data
+        }
+        catch {
+            Write-Warning "Failed to retrieve extension $publisherId/$extensionId (attempt $attempt of $maxAttempts): $($_.Exception.Message)"
+        }
+    }
+
+    throw "Failed to retrieve extension $publisherId/$extensionId after $maxAttempts attempts."
+}
+
 function ConvertTo-ExtensionCacheEntry {
     [cmdletbinding()]
     [OutputType([object])]
@@ -382,7 +433,10 @@ if (Test-Path -path $cacheFile -PathType Leaf) {
     $highWatermark = @($cachedExtensions | ForEach-Object { Get-ExtensionLastUpdated -Extension $_ } | Where-Object { $_ } | Sort-Object -Descending | Select-Object -First 1)[0]
 }
 
-if ((-not (Test-Path -path $cacheFile -PathType Leaf)) -or (-not $skipCache)) {
+if ($FullInventory -or (-not (Test-Path -path $cacheFile -PathType Leaf)) -or (-not $skipCache)) {
+    if ($FullInventory) {
+        $highWatermark = $null
+    }
     if ($highWatermark) {
         write-output "Fetching extensions updated since $($highWatermark.ToString("o"))"
     }
@@ -401,6 +455,9 @@ if ((-not (Test-Path -path $cacheFile -PathType Leaf)) -or (-not $skipCache)) {
         }
 
         foreach ($skippedExtension in $result.skippedExtensions) {
+            if ($FullInventory) {
+                throw "Full inventory scan could not retrieve extension at position $($skippedExtension.position)/$max. Marketplace error: $($skippedExtension.message)"
+            }
             Write-Warning "Skipping extension at position $($skippedExtension.position)/$max. Marketplace error message: $($skippedExtension.message)"
         }
 
@@ -430,9 +487,7 @@ if ((-not (Test-Path -path $cacheFile -PathType Leaf)) -or (-not $skipCache)) {
 
     # Merge and sort the extensions to prevent unwanted cache commits
     $extensions = Merge-ExtensionCache -CachedExtension $cachedExtensions -UpdatedExtension $updatedExtensions
-    $extensionsToProcess = @($updatedExtensions | Sort-Object -Property extensionId)
-    Set-Content -path $cacheFile -Value ($extensions | ConvertTo-Json -Depth 100)
-    write-commit -message "Update extensions cache"
+    $extensionsToProcess = @($extensions)
 }
 else {
     write-output "Using cached extension list"
@@ -458,16 +513,21 @@ foreach ($extension in $extensionsToProcess) {
     $extensionDataFile = Join-Path $extensionPath "extension.json"
     $fetchExtensionData = $true
     if (Test-Path -Path $extensionDataFile -PathType Leaf) {
-        $extensionData = get-content -raw -Path $extensionDataFile | ConvertFrom-Json -Depth 100
-        if ($extensionData.lastUpdated -ge $extension.lastUpdated) {
-            $fetchExtensionData = $false
+        try {
+            $extensionData = get-content -raw -Path $extensionDataFile | ConvertFrom-Json -Depth 100
+            if (Test-ExtensionData -Data $extensionData -Extension $extension) {
+                $fetchExtensionData = $false
+            }
+        }
+        catch {
+            Write-Warning "Cached extension data for $publisherId/$extensionId is invalid; retrieving it again."
         }
     }
 
     if ($fetchExtensionData) {
-        $extensionData = (& tfx extension show --auth-type pat --token $token --service-url $marketplace --publisher $publisherId --extension-id $extensionId --json --no-color --no-prompt) | ConvertFrom-Json
+        $extensionData = Get-ExtensionData -Extension $extension
         ($extensionData.versions ?? @()) | foreach-object { $_.files = $_.files | where-object { $_.assetType -in @("Microsoft.VisualStudio.Services.VSIXPackage", "Microsoft.VisualStudio.Services.VsixManifest") } }
-        $extensionData | ConvertTo-Json -Depth 100 | Set-Content -Path $extensionDataFile
+        Write-CacheJson $extensionDataFile $extensionData
     }
 
     foreach ($version in $extensionData.versions | where-object { $_.flags -eq 1 }) {
@@ -512,6 +572,9 @@ foreach ($extension in $extensionsToProcess) {
 }
 
 Write-Output "Cache refresh: $extensionsProcessed extensions processed."
+if ($FullInventory -or (-not (Test-Path -path $cacheFile -PathType Leaf)) -or (-not $skipCache)) {
+    Write-CacheJson $cacheFile @($extensions)
+}
 write-commit -message "Update .cache"
 if (-not $skipCommit) {
     & git -C $CachePath push
