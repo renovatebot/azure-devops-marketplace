@@ -1,0 +1,117 @@
+{
+    "manifestVersion": 1,
+    "scopes": [
+        "vso.build",
+        "vso.project"
+    ],
+    "contributions": [
+        {
+            "id": "hub",
+            "type": "ms.vss-web.hub",
+            "targets": [
+                "ms.vss-build-web.build-release-hub-group"
+            ],
+            "properties": {
+                "name": "SBOM",
+                "uri": "dist/hub.html",
+                "order": 91,
+                "supportsMobile": true
+            }
+        },
+        {
+            "id": "create",
+            "type": "ms.vss-distributed-task.task",
+            "targets": [
+                "ms.vss-distributed-task.tasks"
+            ],
+            "properties": {
+                "name": "create"
+            }
+        },
+        {
+            "id": "check",
+            "type": "ms.vss-distributed-task.task",
+            "targets": [
+                "ms.vss-distributed-task.tasks"
+            ],
+            "properties": {
+                "name": "check"
+            }
+        },
+        {
+            "id": "connection",
+            "type": "ms.vss-endpoint.service-endpoint-type",
+            "targets": [
+                "ms.vss-endpoint.endpoint-types"
+            ],
+            "properties": {
+                "name": "kayabyte-dependency-track",
+                "displayName": "Dependency-Track",
+                "url": {
+                    "displayName": "Server address",
+                    "helpText": "The address of the API server, for example https://dtrack.example.com",
+                    "isVisible": "true"
+                },
+                "dataSources": [
+                    {
+                        "name": "TestConnection",
+                        "endpointUrl": "{{endpoint.url}}api/version",
+                        "resultSelector": "jsonpath:$.version",
+                        "headers": [
+                            {
+                                "name": "X-Api-Key",
+                                "value": "{{endpoint.apitoken}}"
+                            }
+                        ]
+                    }
+                ],
+                "authenticationSchemes": [
+                    {
+                        "type": "ms.vss-endpoint.endpoint-auth-scheme-token",
+                        "headers": [
+                            {
+                                "name": "X-Api-Key",
+                                "value": "{{endpoint.apitoken}}"
+                            }
+                        ],
+                        "inputDescriptors": [
+                            {
+                                "id": "apitoken",
+                                "name": "API key",
+                                "description": "In Dependency-Track: Administration, Access Management, Teams",
+                                "inputMode": "passwordbox",
+                                "isConfidential": true,
+                                "validation": {
+                                    "isRequired": true,
+                                    "dataType": "string"
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "helpMarkDown": "The key needs the permissions BOM_UPLOAD, PROJECT_CREATION_UPLOAD, VIEW_PORTFOLIO, VIEW_VULNERABILITY and VIEW_POLICY_VIOLATION. <a href=\"https://kayabyte.dev/azure-devops/sbom-manager/setup\">Set-up</a>. A server inside your network cannot be tested from here. Save it without the test then."
+            }
+        }
+    ],
+    "licensing": {
+        "overrides": [
+            {
+                "id": "hub",
+                "behavior": "AlwaysInclude"
+            },
+            {
+                "id": "create",
+                "behavior": "AlwaysInclude"
+            },
+            {
+                "id": "check",
+                "behavior": "AlwaysInclude"
+            },
+            {
+                "id": "connection",
+                "behavior": "AlwaysInclude"
+            }
+        ]
+    },
+    "contributionTypes": []
+}
